@@ -1,5 +1,32 @@
+import ast
 import time
+from inspect import getsource
+
 from performance import encontrar_duplicados, filtrar_clientes_vip
+
+
+def test_mantenibilidade_algoritmos_usam_conjuntos():
+    """Garante que estruturas de conjunto são usadas para buscas eficientes."""
+    funcoes = (encontrar_duplicados, filtrar_clientes_vip)
+
+    for funcao in funcoes:
+        arvore = ast.parse(getsource(funcao))
+        usa_conjunto = any(
+            isinstance(no, (ast.Set, ast.SetComp))
+            or (
+                isinstance(no, ast.Call)
+                and isinstance(no.func, ast.Name)
+                and no.func.id == "set"
+            )
+            for no in ast.walk(arvore)
+        )
+
+        assert usa_conjunto, (
+            f"{funcao.__name__} deve usar conjunto (set) para evitar buscas "
+            "lineares ou aninhadas e facilitar a manutenção do algoritmo."
+        )
+
+
 
 
 def test_encontrar_duplicados_corretude():
