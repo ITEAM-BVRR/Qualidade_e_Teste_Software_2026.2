@@ -12,7 +12,7 @@ from servico_pagamento import ServicoPagamento
 def test_desconto_cupom_iteam10_aaa():
     # Arrange (Preparação)
     valor_original = 200.00
-    cupom = "ITEAM10"
+    cupom = " iteam10 "  # Testando com espaços e caixa mista
 
     # Act (Ação)
     valor_final = calcular_desconto(valor_original, cupom=cupom)
@@ -82,3 +82,49 @@ def test_processar_pedido_timeout_do_gateway_com_mock():
     assert resultado["sucesso"] is False
     assert resultado["status"] == "ERRO_COMUNICACAO"
     assert "fora do ar" in resultado["detalhe"]
+
+
+# ============================================================
+# DESAFIO 1 — Cupom inválido e cupom com espaços/minúsculas
+# ============================================================
+
+def test_cupom_invalido_nao_aplica_desconto():
+    # Arrange: "DESCONTO99" não existe nas regras (só ITEAM10 e BLACK20)
+    valor_original = 100.00
+    cupom = "DESCONTO99"
+
+    # Act
+    valor_final = calcular_desconto(valor_original, cupom=cupom)
+
+    # Assert: o valor continua o mesmo, nenhum desconto aplicado
+    assert valor_final == 100.00
+
+
+def test_cupom_com_espacos_e_minusculas_funciona():
+    # Arrange: o código normaliza com .strip().upper(), então "  iteam10  " vira "ITEAM10"
+    valor_original = 200.00
+    cupom = "  iteam10  "
+
+    # Act
+    valor_final = calcular_desconto(valor_original, cupom=cupom)
+
+    # Assert: 10% de desconto aplicado (200 - 20 = 180)
+    assert valor_final == 180.00
+
+
+# ============================================================
+# DESAFIO 2 — Valor zero ou negativo não chama o gateway
+# ============================================================
+
+@pytest.mark.parametrize("valor_invalido", [0, 0.0, -10.00])
+def test_processar_pedido_valor_invalido_nao_chama_gateway(valor_invalido):
+    # Arrange: o mock nem precisa de return_value, pois nunca deve ser chamado
+    gateway_mock = MagicMock()
+    servico = ServicoPagamento(gateway=gateway_mock)
+
+    # Act & Assert: a validação acontece ANTES da cobrança e lança ValueError
+    with pytest.raises(ValueError, match="positivo"):
+        servico.processar_pedido(cliente_id="cli-04", valor=valor_invalido)
+
+    # Assert: garante que nenhuma cobrança foi enviada ao gateway externo
+    gateway_mock.cobrar.assert_not_called()
