@@ -40,7 +40,15 @@ def filtrar_clientes_vip(todos_ids: list[int], ids_vip: list[int]) -> list[int]:
 
 
 if __name__ == "__main__":
-    print("=== Benchmark Lab 01 (Versão Atual) ===")
+    print("=== Teste de regressão e benchmark Lab 01 ===")
+
+    # Casos de regressão: sem duplicados, um duplicado e ordem da primeira
+    # ocorrência duplicada, sem repetir valores no resultado.
+    assert encontrar_duplicados([]) == []
+    assert encontrar_duplicados([1, 2, 3]) == []
+    assert encontrar_duplicados([1, 2, 1, 2, 1]) == [1, 2]
+    print("Testes funcionais de regressão: OK")
+
     dados = list(range(10_000)) + [42, 999, 5000, 42]
 
     inicio = time.perf_counter()
@@ -49,3 +57,8 @@ if __name__ == "__main__":
 
     print(f"Duplicados encontrados: {dups}")
     print(f"Tempo de execução (10.004 itens): {fim - inicio:.4f} segundos")
+    print(
+        "A lentidão é compatível com a implementação: os laços aninhados "
+        "comparam O(N²) pares; a busca linear em `duplicados` pode acrescentar "
+        "custo. O tempo medido varia conforme o ambiente."
+    )
