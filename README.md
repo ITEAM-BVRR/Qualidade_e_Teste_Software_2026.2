@@ -4,7 +4,7 @@
 **Curso:** Capacitação em Desenvolvimento Full Stack — Turma 04 (Noturno)  
 **Professor:** Esp. Bruno Ramalho dos Santos  
 **Período:** 27/11/2026 a 03/12/2026 (20 Horas)
-
+..
 ---
 
 ## 🚀 Como Iniciar seu Laboratório no GitHub Codespaces
