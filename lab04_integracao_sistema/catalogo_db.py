@@ -43,6 +43,20 @@ class CatalogoDB:
         ).fetchone()
         return dict(row) if row else None
 
+    def listar_produtos(self) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT id, nome, preco, estoque FROM produtos ORDER BY id ASC"
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def remover_produto(self, produto_id: int) -> bool:
+        cursor = self.conn.execute(
+            "DELETE FROM produtos WHERE id = ?",
+            (produto_id,),
+        )
+        self.conn.commit()
+        return cursor.rowcount > 0
+
     def dar_baixa_estoque(self, produto_id: int, quantidade: int) -> dict:
         if quantidade <= 0:
             raise ValueError("Quantidade de baixa deve ser positiva.")

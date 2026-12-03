@@ -64,3 +64,45 @@ def test_integridade_nome_unico_sqlite(db):
 
     with pytest.raises(sqlite3.IntegrityError):
         db.adicionar_produto("Headset USB", 190.00, 2)
+
+
+def test_bdd_listar_produtos_cadastrados(db):
+    """
+    Cenário BDD: Listagem de produtos no catálogo
+      Dado que existem produtos cadastrados no catálogo
+      Quando solicito a listagem de produtos
+      Então todos os produtos persistidos devem ser retornados na ordem esperada
+    """
+    db.adicionar_produto("Teclado Mecânico", 250.00, 10)
+    db.adicionar_produto("Mouse Gamer", 120.00, 5)
+
+    produtos = db.listar_produtos()
+
+    assert len(produtos) == 2
+    assert [p["nome"] for p in produtos] == ["Teclado Mecânico", "Mouse Gamer"]
+
+
+def test_bdd_remover_produto_existente(db):
+    """
+    Cenário BDD: Remoção de produto existente
+      Dado que existe um produto cadastrado no catálogo
+      Quando removo esse produto pelo ID
+      Então a remoção deve retornar True e o produto não deve mais ser encontrado
+    """
+    prod_id = db.adicionar_produto("Webcam HD", 150.00, 7)
+
+    removido = db.remover_produto(prod_id)
+
+    assert removido is True
+    assert db.buscar_por_id(prod_id) is None
+
+
+def test_bdd_baixa_estoque_produto_inexistente(db):
+    """
+    Cenário BDD: Baixa de estoque em produto inexistente
+      Dado que o ID 999 não corresponde a nenhum produto cadastrado
+      Quando tento dar baixa de estoque para o ID 999
+      Então o sistema deve lançar LookupError
+    """
+    with pytest.raises(LookupError, match="Produto não encontrado"):
+        db.dar_baixa_estoque(999, 1)
