@@ -25,7 +25,7 @@ def validar_pix(chave: str, valor: float, hora: int) -> tuple[bool, str]:
         return False, "Horário inválido."
 
     # DEFEITO 1: Aceita valor igual a 0 (deveria ser <= 0)
-    if valor < 0:
+    if valor <= 0:
         return False, "Valor deve ser maior que zero."
 
     # Período noturno: 20h às 05h59 (horas 20..23 e 0..5)
@@ -33,15 +33,13 @@ def validar_pix(chave: str, valor: float, hora: int) -> tuple[bool, str]:
 
     if eh_noturno:
         # DEFEITO 2 (Valor Limite): Bloqueia exatamente R$ 1.000,00 (usou >= em vez de >)
-        if valor >= LIMITE_NOTURNO:
+        if valor > LIMITE_NOTURNO:
             return False, "Valor excede o limite noturno de R$ 1.000,00."
     else:
         # DEFEITO 3 (Valor Limite): Bloqueia exatamente R$ 5.000,00 (usou >= em vez de >)
-        if valor >= LIMITE_DIURNO:
+        if valor > LIMITE_DIURNO:
             return False, "Valor excede o limite diurno de R$ 5.000,00."
 
     return True, "PIX aprovado."
 
-    # CÓDIGO MORTO (Dead Code): nunca será executado porque está após o return!
-    if valor > 10000:
-        return False, "Alerta de fraude legado."
+   
