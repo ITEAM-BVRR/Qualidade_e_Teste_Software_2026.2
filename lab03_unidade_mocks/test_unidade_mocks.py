@@ -12,7 +12,7 @@ from servico_pagamento import ServicoPagamento
 def test_desconto_cupom_iteam10_aaa():
     # Arrange (Preparação)
     valor_original = 200.00
-    cupom = "ITEAM10"
+    cupom = "iteam10"
 
     # Act (Ação)
     valor_final = calcular_desconto(valor_original, cupom=cupom)
@@ -44,7 +44,7 @@ def test_valor_negativo_lanca_excecao():
 def test_processar_pedido_aprovado_com_mock():
     # Arrange: criamos um dublê (Mock) do GatewayPagamento
     gateway_mock = MagicMock()
-    gateway_mock.cobrar.return_value = {"id": "TX-999", "status": "APROVADO"}
+    gateway_mock.cobrar.return_value = {"id": "TX-999", "status": "PAGO"}
     servico = ServicoPagamento(gateway=gateway_mock)
 
     # Act
