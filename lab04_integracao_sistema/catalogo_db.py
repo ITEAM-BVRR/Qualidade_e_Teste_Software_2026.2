@@ -62,5 +62,25 @@ class CatalogoDB:
         self.conn.commit()
         return self.buscar_por_id(produto_id)
 
+    # ============================================================
+    # DESAFIO 1 — Nova feature: listagem e remoção de produtos
+    # ============================================================
+
+    def listar_produtos(self) -> list[dict]:
+        """Retorna todos os produtos cadastrados, ordenados pelo ID."""
+        rows = self.conn.execute(
+            "SELECT id, nome, preco, estoque FROM produtos ORDER BY id"
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def remover_produto(self, produto_id: int) -> None:
+        """Remove o produto pelo ID. Lança LookupError se ele não existir."""
+        cursor = self.conn.execute(
+            "DELETE FROM produtos WHERE id = ?", (produto_id,)
+        )
+        if cursor.rowcount == 0:
+            raise LookupError("Produto não encontrado.")
+        self.conn.commit()
+
     def fechar(self) -> None:
         self.conn.close()
