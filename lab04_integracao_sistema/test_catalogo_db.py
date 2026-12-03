@@ -64,3 +64,70 @@ def test_integridade_nome_unico_sqlite(db):
 
     with pytest.raises(sqlite3.IntegrityError):
         db.adicionar_produto("Headset USB", 190.00, 2)
+
+
+# ============================================================
+# DESAFIO 2 — Novos cenários BDD
+# ============================================================
+
+def test_bdd_listar_produtos(db):
+    """
+    Cenário BDD: Listagem de produtos
+      Dado que cadastrei 'Teclado' e 'Mouse' no catálogo
+      Quando listo os produtos
+      Então devo receber os 2 produtos cadastrados
+    """
+    db.adicionar_produto("Teclado", 100.00, 5)
+    db.adicionar_produto("Mouse", 50.00, 8)
+
+    produtos = db.listar_produtos()
+
+    assert len(produtos) == 2
+    assert [p["nome"] for p in produtos] == ["Teclado", "Mouse"]
+
+
+def test_bdd_listar_catalogo_vazio(db):
+    """
+    Cenário BDD: Catálogo vazio
+      Dado que não há produtos cadastrados
+      Quando listo os produtos
+      Então devo receber uma lista vazia
+    """
+    assert db.listar_produtos() == []
+
+
+def test_bdd_remover_produto(db):
+    """
+    Cenário BDD: Remoção de produto
+      Dado que existe o produto 'Webcam' no catálogo
+      Quando removo esse produto
+      Então ele não deve mais ser encontrado no banco
+    """
+    prod_id = db.adicionar_produto("Webcam", 200.00, 3)
+
+    db.remover_produto(prod_id)
+
+    assert db.buscar_por_id(prod_id) is None
+    assert db.listar_produtos() == []
+
+
+def test_bdd_remover_produto_inexistente(db):
+    """
+    Cenário BDD: Remoção de produto inexistente
+      Dado que não existe produto com ID 999
+      Quando tento removê-lo
+      Então deve ser lançado LookupError
+    """
+    with pytest.raises(LookupError, match="não encontrado"):
+        db.remover_produto(999)
+
+
+def test_bdd_dar_baixa_produto_inexistente(db):
+    """
+    Cenário BDD: Baixa em produto inexistente
+      Dado que não existe produto com ID 999
+      Quando tento dar baixa de 1 unidade nele
+      Então deve ser lançado LookupError
+    """
+    with pytest.raises(LookupError, match="não encontrado"):
+        db.dar_baixa_estoque(999, 1)
