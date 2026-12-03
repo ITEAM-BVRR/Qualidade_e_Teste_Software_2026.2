@@ -37,6 +37,30 @@ def test_valor_negativo_lanca_excecao():
         calcular_desconto(-50.00)
 
 
+# DESAFIO 1 — cupom inválido não aplica desconto
+def test_cupom_invalido_nao_aplica_desconto():
+    # Arrange
+    valor_original = 100.00
+
+    # Act
+    valor_final = calcular_desconto(valor_original, cupom="DESCONTO99")
+
+    # Assert
+    assert valor_final == 100.00
+
+
+# DESAFIO 1 — cupom com espaços e minúsculas funciona
+def test_cupom_com_espacos_e_minusculas():
+    # Arrange
+    valor_original = 200.00
+
+    # Act
+    valor_final = calcular_desconto(valor_original, cupom="  iteam10  ")
+
+    # Assert
+    assert valor_final == 180.00
+
+
 # ============================================================
 # PARTE 2 — Isolamento com Mocks (sem acessar a internet!)
 # ============================================================
@@ -82,3 +106,16 @@ def test_processar_pedido_timeout_do_gateway_com_mock():
     assert resultado["sucesso"] is False
     assert resultado["status"] == "ERRO_COMUNICACAO"
     assert "fora do ar" in resultado["detalhe"]
+
+
+# DESAFIO 2 — valor zero ou negativo lança ValueError e não chama o gateway
+@pytest.mark.parametrize("valor", [0, -10.00])
+def test_processar_pedido_valor_invalido_nao_chama_gateway(valor):
+    # Arrange
+    gateway_mock = MagicMock()
+    servico = ServicoPagamento(gateway=gateway_mock)
+
+    # Act & Assert
+    with pytest.raises(ValueError):
+        servico.processar_pedido(cliente_id="cli-04", valor=valor)
+    gateway_mock.cobrar.assert_not_called()

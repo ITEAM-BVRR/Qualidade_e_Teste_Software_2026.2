@@ -4,6 +4,7 @@ Arquivo com implementação propositalmente ineficiente O(N^2) para refatoraçã
 """
 
 import time
+from collections import Counter
 
 
 def encontrar_duplicados(itens: list) -> list:
@@ -14,14 +15,8 @@ def encontrar_duplicados(itens: list) -> list:
     PROBLEMA DE QUALIDADE (Eficiência):
     Esta implementação usa laços aninhados e busca linear em lista -> complexidade O(N^2).
     """
-    duplicados = []
-    n = len(itens)
-    for i in range(n):
-        for j in range(i + 1, n):
-            if itens[i] == itens[j]:
-                if itens[i] not in duplicados:
-                    duplicados.append(itens[i])
-    return duplicados
+    contagem = Counter(itens)
+    return [item for item, qtd in contagem.items() if qtd > 1]
 
 
 def filtrar_clientes_vip(todos_ids: list[int], ids_vip: list[int]) -> list[int]:
@@ -32,11 +27,8 @@ def filtrar_clientes_vip(todos_ids: list[int], ids_vip: list[int]) -> list[int]:
     PROBLEMA DE QUALIDADE (Eficiência):
     O operador `in` em uma `list` percorre a lista inteira a cada iteração -> O(N * M).
     """
-    resultado = []
-    for cid in todos_ids:
-        if cid in ids_vip:
-            resultado.append(cid)
-    return resultado
+    vips = set(ids_vip)
+    return [cid for cid in todos_ids if cid in vips]
 
 
 if __name__ == "__main__":
